@@ -13,7 +13,8 @@ import {
   ProjectStatus,
 } from "@/types";
 
-const API_BASE = "/api";
+// Use environment variable for production, fallback to /api for local dev (proxied by next.config.js)
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api";
 
 async function fetchAPI<T>(
   endpoint: string,

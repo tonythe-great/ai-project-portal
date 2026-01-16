@@ -1,0 +1,41 @@
+# Render Blueprint for AI Project Portal
+# Deploy with: New → Blueprint → Connect GitHub Repo
+
+databases:
+  - name: ai-project-portal-db
+    plan: free
+    databaseName: ai_project_portal
+
+services:
+  # FastAPI Backend
+  - type: web
+    name: ai-project-portal-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-project-portal-db
+          property: connectionString
+      - key: DEBUG
+        value: "false"
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+
+  # Next.js Frontend
+  - type: web
+    name: ai-project-portal-frontend
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://ai-project-portal-api.onrender.com/api
+      - key: NODE_VERSION
+        value: "20"
